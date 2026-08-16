@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Surya Bakery POS</title>
+<style>
+body{font-family:Arial;margin:0;background:#f5f5f5}
+header{background:#c00;color:#fff;padding:14px;text-align:center}
+.wrap{max-width:700px;margin:auto;padding:12px}
+.card{background:#fff;padding:12px;border-radius:10px;margin:10px 0}
+button{padding:10px;border:none;background:#c00;color:#fff;border-radius:8px}
+input,select{padding:8px;margin:4px;width:100%;box-sizing:border-box}
+table{width:100%}
+td{padding:4px}
+</style>
+<script>
+let products=[
+{name:"Tea / டீ",price:15,stock:100},
+{name:"Coffee / காபி",price:20,stock:100},
+{name:"Vadai / வடை",price:10,stock:100},
+{name:"Murukku / முறுக்கு",price:20,stock:100},
+{name:"Mixer 100g / மிக்சர்",price:40,stock:100}
+];
+function render(){
+ let t=document.getElementById("items"); t.innerHTML="";
+ products.forEach((p,i)=>{
+  t.innerHTML+=`<tr><td>${p.name}</td><td>₹${p.price}</td><td>${p.stock}</td><td><input type="number" id="q${i}" value="0" min="0"></td></tr>`;
+ });
+}
+function bill(){
+ let total=0,txt="Surya Bakery\n";
+ products.forEach((p,i)=>{
+  let q=+document.getElementById("q"+i).value||0;
+  if(q){ total+=q*p.price; txt+=`${p.name} x${q} = ₹${q*p.price}\n`; p.stock-=q; }
+ });
+ txt+="Total ₹"+total;
+ document.getElementById("receipt").textContent=txt;
+ render();
+}
+function addItem(){
+ let n=prompt("Item name");
+ let p=+prompt("Price");
+ if(n&&p){products.push({name:n,price:p,stock:100});render();}
+}
+window.onload=render;
+</script>
+</head>
+<body>
+<header><h2>Surya Bakery POS</h2><div>Rayarpalayan</div></header>
+<div class="wrap">
+<div class="card">
+<h3>Admin OTP (Demo UI)</h3>
+<input placeholder="8940782739" disabled>
+<input placeholder="OTP" disabled>
+<p>Firebase OTP integration must be enabled after hosting.</p>
+</div>
+<div class="card">
+<button onclick="addItem()">Add Item</button>
+<table>
+<thead><tr><th>Item</th><th>Price</th><th>Stock</th><th>Qty</th></tr></thead>
+<tbody id="items"></tbody>
+</table>
+<br><select><option>Cash</option><option>UPI</option></select>
+<br><br><button onclick="bill()">Generate 58mm Receipt</button>
+<pre id="receipt"></pre>
+</div>
+</div>
+</body>
+</html>
