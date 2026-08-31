@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#c91524">
+<title>Geetha Bakery POS</title>
+<style>
+:root{--red:#c91524;--red2:#e31b2d;--bg:#f5f5f7;--dark:#222;--muted:#777;--white:#fff;--border:#e3e3e3}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--dark)}
+button,input,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff 0 62%,var(--red) 62%);padding:20px}
+.login-card{width:min(430px,100%);background:#fff;border-radius:26px;padding:32px;box-shadow:0 20px 60px #0002}
+.logo{width:84px;height:84px;border-radius:25px;background:var(--red);color:white;display:grid;place-items:center;font-size:34px;font-weight:800;margin:auto}
+h1,h2,h3{margin-top:0}.muted{color:var(--muted)}.field{margin:12px 0}.field label{display:block;font-weight:700;margin-bottom:7px}.field input,.field select{width:100%;padding:13px;border:1px solid var(--border);border-radius:12px;outline:none}.field input:focus,.field select:focus{border-color:var(--red)}
+.btn{border:0;border-radius:11px;padding:11px 15px;font-weight:700}.primary{background:var(--red);color:#fff}.secondary{background:#eee;color:#222}.danger{background:#ffe5e7;color:#b00010}.success{background:#e3f7e8;color:#13752a}.full{width:100%}
+#loginStatus{min-height:22px;font-weight:700}.app{min-height:100vh}.topbar{height:64px;background:var(--red);color:white;display:flex;align-items:center;padding:0 14px;gap:12px;position:sticky;top:0;z-index:10}.menuBtn{font-size:25px;background:transparent;color:white;border:0}.brand{font-weight:800;font-size:20px;flex:1}.userpill{font-size:12px;background:#fff2;padding:8px 10px;border-radius:20px}
+.drawer{position:fixed;z-index:20;top:0;left:-310px;width:300px;height:100vh;background:white;box-shadow:8px 0 30px #0003;padding:20px;transition:.2s;overflow:auto}.drawer.open{left:0}.drawer button{width:100%;text-align:left;margin:4px 0;background:#fff;border:0;padding:13px;border-radius:10px}.drawer button:hover{background:#f5f5f5}.drawer .close{background:var(--red);color:#fff;text-align:center}
+.content{padding:18px;max-width:1400px;margin:auto}.tabs{display:flex;gap:8px;margin-bottom:15px}.tab{padding:11px 18px;border:0;border-radius:12px;background:#ddd;font-weight:700}.tab.active{background:var(--red);color:#fff}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}.panel{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 18px #0000000a}.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.item{min-height:120px;border:1px solid var(--border);background:#fff;border-radius:15px;padding:12px;position:relative;text-align:center}.item:hover{border-color:var(--red)}.icon{font-size:36px}.price{font-weight:800;color:var(--red)}.qty{position:absolute;right:7px;top:7px;background:var(--red);color:#fff;border-radius:15px;padding:3px 8px;font-size:12px}
+.cart-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border-bottom:1px solid #eee;padding:9px 0}.qtyctrl{display:flex;align-items:center;gap:5px}.qtyctrl button{width:28px;height:28px;border:0;border-radius:7px;background:#eee}.total{font-size:24px;font-weight:900;color:var(--red);display:flex;justify-content:space-between;margin-top:14px}.paygrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.pay{padding:15px;border:2px solid #ddd;border-radius:12px;background:white;font-weight:800}.pay.active{border-color:var(--red);background:#fff1f2}.cashbox{margin-top:12px}.search{margin-bottom:12px}
+.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse}.table th,.table td{padding:10px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}.actions{display:flex;gap:5px;flex-wrap:wrap}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.stat{background:#fff;padding:16px;border-radius:15px}.stat b{font-size:24px;color:var(--red)}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.calc input{grid-column:1/-1;padding:15px;font-size:24px;text-align:right}.calc button{padding:16px;border:0;border-radius:10px;background:#eee;font-weight:800}.modalbg{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:50;padding:15px}.modal{background:white;width:min(560px,100%);max-height:90vh;overflow:auto;border-radius:20px;padding:20px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;right:15px;bottom:15px;background:#222;color:#fff;padding:13px 16px;border-radius:12px;z-index:100;max-width:90%}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.topbar{height:58px}.userpill{display:none}.content{padding:10px}.items{grid-template-columns:repeat(3,1fr)}.item{min-height:105px}.formgrid{grid-template-columns:1fr}}
+
+/* V5 Professional UI */
+.dashboard-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 18px}.dash-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 8px 24px #0000000a}.dash-card .icon{font-size:25px}.dash-card .label{font-size:12px;color:var(--muted);margin-top:5px}.dash-card .value{font-size:24px;font-weight:900;margin-top:3px}.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.quick-btn{border:1px solid var(--border);background:#fff;border-radius:14px;padding:14px;font-weight:800;text-align:center;box-shadow:0 5px 15px #00000008}.quick-btn:active{transform:scale(.98)}.mini-list{display:grid;gap:8px}.mini-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}.mini-row:last-child{border-bottom:0}.progress{height:8px;background:#eee;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:var(--red);border-radius:99px}.drawer button{transition:.15s}.drawer button:hover{transform:translateX(2px)}@media(max-width:800px){.dashboard-grid{grid-template-columns:repeat(2,1fr)}.quick-grid{grid-template-columns:repeat(2,1fr)}.dash-card .value{font-size:20px}}@media(max-width:480px){.dashboard-grid{gap:8px}.dash-card{padding:12px}.quick-grid{gap:8px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+window.GB_openProfile=function(){
+  try{
+    if(typeof myProfile==="function"){ myProfile(); }
+    else { alert("Profile is not available"); }
+  }catch(e){ console.error(e); alert("Profile open failed: "+e.message); }
+};
+</script>
+<script>
+window.GB_deleteServerUser = async function(userId){
+ if(!window.currentUser || window.currentUser.role!=="admin") throw new Error("Admin only");
+ const r=await fetch(window.GB_SUPABASE_URL+"/rest/v1/users?id=eq."+encodeURIComponent(userId),{method:"DELETE",headers:{"apikey":window.GB_SUPABASE_KEY,"Authorization":"Bearer "+window.GB_SUPABASE_KEY,"Prefer":"return=minimal"}});
+ if(!r.ok) throw new Error(await r.text());
+ return true;
+};
+</script>
+<script>
+(function(){
+ const LANG_KEY="GB_POS_LANG";
+ let lang=localStorage.getItem(LANG_KEY)||"en";
+ const T={
+  "Offline POS System":"ஆஃப்லைன் POS சிஸ்டம்","Username":"பயனர் பெயர்","Password":"கடவுச்சொல்",
+  "LOGIN":"உள்நுழை","Please enter username":"பயனர் பெயரை உள்ளிடவும்","Please enter password":"கடவுச்சொல்லை உள்ளிடவும்",
+  "Username not found":"பயனர் பெயர் கிடைக்கவில்லை","Incorrect password":"தவறான கடவுச்சொல்","User is disabled":"பயனர் முடக்கப்பட்டுள்ளது",
+  "Login failed: Username is empty":"உள்நுழைவு தோல்வி: பயனர் பெயர் காலியாக உள்ளது","Login failed: Password is empty":"உள்நுழைவு தோல்வி: கடவுச்சொல் காலியாக உள்ளது",
+  "Login failed: Username not found":"உள்நுழைவு தோல்வி: பயனர் பெயர் கிடைக்கவில்லை","Login failed: Incorrect password":"உள்நுழைவு தோல்வி: தவறான கடவுச்சொல்",
+  "Login failed: User is disabled":"உள்நுழைவு தோல்வி: பயனர் முடக்கப்பட்டுள்ளது","Login successful":"உள்நுழைவு வெற்றி",
+  "Geetha Bakery POS":"கீதா பேக்கரி POS","Billing":"பில்லிங்","Calculator":"கால்குலேட்டர்","Total Sales":"மொத்த விற்பனை",
+  "Full Statement":"முழு அறிக்கை","Add / Edit / Delete Item":"பொருள் சேர் / திருத்து / நீக்கு","User Management":"பயனர் நிர்வாகம்",
+  "Branch Management":"கிளை நிர்வாகம்","Backup / Restore":"காப்புப்பிரதி / மீட்டமை","Change My Password":"என் கடவுச்சொல் மாற்று",
+  "Logout":"வெளியேறு","Close":"மூடு","Item List":"பொருள் பட்டியல்","Current Bill":"தற்போதைய பில்",
+  "Search item...":"பொருளை தேடவும்...","No items selected.":"பொருட்கள் தேர்வு செய்யப்படவில்லை.","Total":"மொத்தம்",
+  "CASH":"CASH / பணம்","PAYTM":"PAYTM","Customer Mobile (optional)":"வாடிக்கையாளர் மொபைல் (விருப்பம்)",
+  "10 digit mobile":"10 இலக்க மொபைல்","Cash Received":"பெற்ற பணம்","Balance":"மீதம்",
+  "COMPLETE PAYMENT":"பணம் செலுத்தி முடிக்கவும்","Please select at least one item":"குறைந்தது ஒரு பொருளை தேர்வு செய்யவும்",
+   "Password":"கடவுச்சொல்","Username / ID":"பயனர் பெயர் / ID","From Date":"தொடக்க தேதி","To Date":"முடிவு தேதி","Clear":"அழி","Download Full Statement PDF":"முழு அறிக்கை PDF பதிவிறக்கம்","No bills found for the selected date range.":"தேர்ந்தெடுத்த தேதி வரம்பில் பில்கள் இல்லை.","User deleted successfully":"பயனர் வெற்றிகரமாக நீக்கப்பட்டார்",
+  "Invalid Indian mobile number":"சரியான இந்திய மொபைல் எண்ணை உள்ளிடவும்","Insufficient cash. Need ":"பணம் போதவில்லை. தேவை ",
+  "Payment completed: ":"பணம் செலுத்தப்பட்டது: ","Popup blocked. Allow popups to print receipt.":"Popup தடுக்கப்பட்டுள்ளது. Receipt print செய்ய popup-ஐ அனுமதிக்கவும்.",
+  "Thank You! Visit Again!":"நன்றி! மீண்டும் வருக!","Print / Save PDF":"Print / PDF சேமி",
+  "Items":"பொருட்கள்","+ Add Item":"+ பொருள் சேர்","Icon":"Icon","Item Name":"பொருள் பெயர்","Rate":"விலை",
+  "Status":"நிலை","Actions":"செயல்கள்","Active":"செயலில்","Disabled":"முடக்கப்பட்டது","Edit":"திருத்து","Delete":"நீக்கு",
+  "Enable":"இயக்கு","Disable":"முடக்கு","Add Item":"பொருள் சேர்","Edit Item":"பொருள் திருத்து","Save Changes":"மாற்றங்களை சேமி",
+  "Enter valid item details":"சரியான பொருள் விவரங்களை உள்ளிடவும்","Item already exists":"இந்த பொருள் ஏற்கனவே உள்ளது",
+  "Item updated":"பொருள் மாற்றப்பட்டது","Item added":"பொருள் சேர்க்கப்பட்டது","Item enabled":"பொருள் இயக்கப்பட்டது","Item disabled":"பொருள் முடக்கப்பட்டது",
+  "Delete ":"நீக்கு ","? Previous bills will remain unchanged.":"? பழைய பில்கள் மாற்றமின்றி இருக்கும்.",
+  "User Management":"பயனர் நிர்வாகம்","+ New User":"+ புதிய பயனர்","Name":"பெயர்","Category":"வகை","Branch":"கிளை",
+  "Enabled":"இயக்கத்தில்","Create User":"பயனர் உருவாக்கு","Edit User":"பயனர் திருத்து","Change Password":"கடவுச்சொல் மாற்று",
+  "New Password":"புதிய கடவுச்சொல்","Confirm Password":"கடவுச்சொல்லை உறுதி செய்க","Passwords do not match":"கடவுச்சொற்கள் பொருந்தவில்லை",
+  "Username already exists":"இந்த பயனர் பெயர் ஏற்கனவே உள்ளது","User saved":"பயனர் சேமிக்கப்பட்டார்","User created":"பயனர் உருவாக்கப்பட்டார்",
+  "User enabled":"பயனர் இயக்கப்பட்டார்","User disabled":"பயனர் முடக்கப்பட்டார்","Primary admin cannot be disabled":"முதன்மை Admin-ஐ முடக்க முடியாது",
+  "Admin only":"Admin மட்டும்","Current Password":"தற்போதைய கடவுச்சொல்","New Password":"புதிய கடவுச்சொல்",
+  "Confirm Password":"கடவுச்சொல்லை உறுதி செய்க","Current password is incorrect":"தற்போதைய கடவுச்சொல் தவறானது",
+  "Your password was changed":"உங்கள் கடவுச்சொல் மாற்றப்பட்டது","Password changed":"கடவுச்சொல் மாற்றப்பட்டது",
+  "Branches":"கிளைகள்","+ Add Branch":"+ கிளை சேர்","Edit Branch":"கிளை திருத்து","Add Branch":"கிளை சேர்",
+  "Branch Name":"கிளை பெயர்","Branch saved":"கிளை சேமிக்கப்பட்டது","Cannot delete: users are assigned to this branch":"இந்த கிளையில் பயனர்கள் உள்ளதால் நீக்க முடியாது",
+  "Delete branch?":"கிளையை நீக்கவா?","Sales":"விற்பனை","Bills":"பில்கள்","Cash":"பணம்","Paytm":"Paytm",
+  "Receipt":"ரசீது","Full Statement":"முழு அறிக்கை","Bill":"பில்","Date":"தேதி","Cashier":"காசாளர்",
+  "Payment":"பணம் செலுத்தும் முறை","Action":"செயல்","Backup / Restore":"காப்புப்பிரதி / மீட்டமை",
+  "Download Backup":"காப்புப்பிரதி பதிவிறக்கம்","Restore JSON":"JSON மீட்டமை","Restore backup?":"காப்புப்பிரதியை மீட்டமைக்கவா?",
+  "Restore failed: ":"மீட்டமை தோல்வி: ","Invalid backup":"தவறான காப்புப்பிரதி","Backup downloaded":"காப்புப்பிரதி பதிவிறக்கப்பட்டது",
+  "Save":"சேமி","Cancel":"ரத்து","Invalid calculation":"தவறான கணக்கு","Please select at least one item":"குறைந்தது ஒரு பொருளை தேர்வு செய்யவும்"
+ };
+ const reverse={};Object.keys(T).forEach(k=>reverse[T[k]]=k);
+ function originalNode(n){
+   if(n.nodeType!==3)return;
+   if(!n.__gbOriginal)n.__gbOriginal=n.nodeValue;
+   const o=n.__gbOriginal.trim();
+   if(!o)return;
+   const v=lang==="ta"?(T[o]||o):o;
+   if(n.nodeValue.trim()!==v)n.nodeValue=n.nodeValue.replace(n.nodeValue.trim(),v);
+ }
+ function apply(root=document.body){
+   root.querySelectorAll?.("*").forEach(el=>{
+     if(el.children.length===0){
+       [...el.childNodes].forEach(originalNode);
+     }
+     ["placeholder","title"].forEach(a=>{
+       const v=el.getAttribute?.(a);
+       if(v && !el.dataset["gbOrig"+a])el.dataset["gbOrig"+a]=v;
+       const o=el.dataset?.["gbOrig"+a];
+       if(o)el.setAttribute(a,lang==="ta"?(T[o]||o):o);
+     });
+   });
+   root.querySelectorAll?.("#gbLang").forEach(x=>x.value=lang);
+ }
+ window.gbSetLang=function(v){
+   lang=v;localStorage.setItem(LANG_KEY,lang);
+   document.querySelectorAll("*").forEach(el=>[...el.childNodes].forEach(originalNode));
+   apply();
+ };
+ window.gbApplyLang=apply;
+ window.gbLangControl=function(){return `<select id="gbLang" onchange="gbSetLang(this.value)" style="padding:8px 10px;border-radius:10px;border:0;font-weight:700"><option value="en">English</option><option value="ta">தமிழ்</option></select>`};
+ new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.nodeType===1)apply(n)}))).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<script>
+(function(){
+  window.GB_SUPABASE_URL="https://rhuxsfgiqvhqsysryfto.supabase.co";
+  window.GB_SUPABASE_KEY="sb_publishable_uJpQXneTCKBBzk_gEM_EZg_iszLUcCG";
+  window.GB_ONLINE=false;
+  const H=()=>({"apikey":GB_SUPABASE_KEY,"Authorization":"Bearer "+GB_SUPABASE_KEY,"Content-Type":"application/json"});
+  async function req(table,method="GET",body=null,query=""){
+    const r=await fetch(GB_SUPABASE_URL+"/rest/v1/"+table+query,{method,headers:Object.assign(H(),method==="GET"?{"Accept":"application/json"}:{"Prefer":"resolution=merge-duplicates,return=minimal"}),body:body?JSON.stringify(body):undefined});
+    const t=await r.text(); if(!r.ok) throw Error(table+" "+r.status+" "+t); return t?JSON.parse(t):null;
+  }
+  const uuid=()=>crypto.randomUUID?crypto.randomUUID():"00000000-0000-4000-8000-"+String(Date.now()).slice(-12).padStart(12,"0");
+  function normalize(db){
+    const bm=new Map(),um=new Map(),im=new Map(),sm=new Map();
+    db.branches.forEach(x=>{if(!/^[0-9a-f-]{36}$/i.test(x.id)){let n=uuid();bm.set(x.id,n);x.id=n}});
+    db.users.forEach(x=>{if(!/^[0-9a-f-]{36}$/i.test(x.id)){let n=uuid();um.set(x.id,n);x.id=n}});
+    db.items.forEach(x=>{if(!/^[0-9a-f-]{36}$/i.test(x.id)){let n=uuid();im.set(x.id,n);x.id=n}});
+    db.sales.forEach(x=>{if(!/^[0-9a-f-]{36}$/i.test(x.id)){let n=uuid();sm.set(x.id,n);x.id=n}});
+    db.users.forEach(x=>{if(bm.has(x.branchId))x.branchId=bm.get(x.branchId)});
+    db.sales.forEach(x=>{if(bm.has(x.branchId))x.branchId=bm.get(x.branchId);if(um.has(x.cashierUserId))x.cashierUserId=um.get(x.cashierUserId);(x.items||[]).forEach(i=>{if(im.has(i.id))i.id=im.get(i.id)})});
+    return db;
+  }
+  async function pull(){
+    const [branches,users,items,sales,si]=await Promise.all([req("branches"),req("users"),req("items"),req("sales"),req("sale_items")]);
+    const bs=branches.map(x=>({id:x.id,name:x.name,address:x.address||"",active:x.active!==false}));
+    const us=users.map(x=>({id:x.id,name:x.name,username:x.username,password:x.password,role:x.role||"cashier",branchId:x.branch_id,active:x.active!==false}));
+    const is=items.map(x=>({id:x.id,name:x.name,price:Number(x.price)||0,icon:x.icon||"🍞",active:x.active!==false}));
+    const ss=sales.map(x=>({id:x.id,billNo:x.bill_no,branchId:x.branch_id,cashierUserId:x.cashier_user_id,customerMobile:x.customer_mobile||"",total:Number(x.total)||0,payment:x.payment_method,received:Number(x.cash_received)||0,balance:Number(x.balance)||0,date:new Date(x.created_at).toLocaleDateString("en-IN"),time:new Date(x.created_at).toLocaleTimeString("en-IN"),createdAt:x.created_at,items:[]}));
+    const sm={};ss.forEach(x=>sm[x.id]=x);si.forEach(x=>{if(sm[x.sale_id])sm[x.sale_id].items.push({id:x.item_id,name:x.item_name,price:Number(x.price)||0,qty:Number(x.quantity)||1,_saleItemId:x.id})});
+    return {version:1,branches:bs,users:us,items:is,sales:ss,seq:ss.reduce((m,x)=>Math.max(m,parseInt(String(x.billNo||"").split("-").pop(),10)||0),0)};
+  }
+  async function push(db){
+    normalize(db);
+    const bs=db.branches.map(x=>({id:x.id,name:x.name,address:x.address||null,active:x.active!==false}));
+    const us=db.users.map(x=>({id:x.id,name:x.name,username:x.username,password:x.password,role:x.role||"cashier",branch_id:x.branchId||null,active:x.active!==false}));
+    const is=db.items.map(x=>({id:x.id,name:x.name,price:Number(x.price)||0,icon:x.icon||"🍞",active:x.active!==false}));
+    const ss=db.sales.map(x=>({id:x.id,bill_no:x.billNo,branch_id:x.branchId||null,cashier_user_id:x.cashierUserId||null,customer_mobile:x.customerMobile||null,total:Number(x.total)||0,payment_method:x.payment||"CASH",cash_received:Number(x.received)||0,balance:Number(x.balance)||0,created_at:x.createdAt||new Date().toISOString()}));
+    const si=[];db.sales.forEach(s=>{(s.items||[]).forEach(i=>{if(!i._saleItemId)i._saleItemId=uuid();si.push({id:i._saleItemId,sale_id:s.id,item_id:i.id||null,item_name:i.name,price:Number(i.price)||0,quantity:Number(i.qty)||1,amount:(Number(i.price)||0)*(Number(i.qty)||1)})})});
+    await req("branches","POST",bs);await req("users","POST",us);await req("items","POST",is);await req("sales","POST",ss);await req("sale_items","POST",si);
+    window.GB_ONLINE=true; localStorage.setItem("GB_POS_DB_CACHE",JSON.stringify(db));
+  }
+  window.GB_saveOnline=async function(db){try{await push(db)}catch(e){console.error(e);window.GB_ONLINE=false;window.GB_SYNC_ERROR=e.message}};
+  window.GB_bootOnline=async function(fallback){try{const r=await pull();if(r.users.length&&r.items.length&&r.branches.length){window.DB=r;window.GB_ONLINE=true;localStorage.setItem("GB_POS_DB_CACHE",JSON.stringify(r));return true}await push(fallback);window.DB=fallback;return true}catch(e){console.error(e);window.DB=fallback;window.GB_SYNC_ERROR=e.message;return false}};
+})();
+</script>
+
+<script>
+window.GB_deleteServerBill = async function(billId){
+  if(!window.currentUser || window.currentUser.role!=="admin") throw new Error("Admin only");
+  const r=await fetch(window.GB_SUPABASE_URL+"/rest/v1/sales?id=eq."+encodeURIComponent(billId),{
+    method:"DELETE",
+    headers:{
+      "apikey":window.GB_SUPABASE_KEY,
+      "Authorization":"Bearer "+window.GB_SUPABASE_KEY,
+      "Prefer":"return=minimal"
+    }
+  });
+  if(!r.ok) throw new Error(await r.text());
+  return true;
+};
+</script>
+
+<script>
+window.deleteBill = async function(id){
+  const u=window.currentUser;
+  if(!u || u.role!=="admin"){ alert("Admin only"); return; }
+  const b=window.DB && window.DB.sales ? window.DB.sales.find(x=>x.id===id) : null;
+  if(!b){ alert("Bill not found"); return; }
+  if(!confirm("Delete bill "+(b.billNo||"")+" permanently from server?")) return;
+  try{
+    await window.GB_deleteServerBill(id);
+    window.DB.sales=window.DB.sales.filter(x=>x.id!==id);
+    localStorage.setItem("GB_POS_DB",JSON.stringify(window.DB));
+    if(typeof window.save==="function") window.save();
+    if(typeof window.salesPage==="function") window.salesPage();
+    if(typeof window.statementPage==="function") window.statementPage();
+    alert("Bill deleted from server successfully.");
+  }catch(e){
+    console.error(e);
+    alert("Delete failed: "+e.message);
+  }
+};
+</script>
+
+<script>
+(function(){
+  function escRB(v){
+    return String(v ?? "").replace(/[&<>"']/g, function(m){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];
+    });
+  }
+
+  window.GB_renderRecentBills = function(){
+  const host=document.getElementById("gbRecentBills");
+  if(!host)return;
+  const data=(window.DB&&Array.isArray(window.DB.sales))?window.DB.sales:[];
+  const bills=data.slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)).slice(0,8);
+  if(!bills.length){host.innerHTML='<div class="muted" style="padding:14px">No recent bills / சமீபத்திய பில்கள் இல்லை</div>';return;}
+  const admin=window.currentUser&&currentUser.role==="admin";
+  host.innerHTML=bills.map(b=>{
+    const id=String(b.id||"").replace(/'/g,"&#39;");
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #eee">'
+      +'<div style="min-width:0"><div style="font-weight:800">'+escRB(b.billNo||"Bill")+'</div>'
+      +'<div class="muted" style="font-size:12px">'+escRB(b.date||"")+' '+escRB(b.time||"")+' · '+escRB(b.payment||"CASH")+'</div></div>'
+      +'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end">'
+      +'<b>₹'+Number(b.total||0).toFixed(2)+'</b>'
+      +'<button class="btn secondary" style="padding:6px 9px" onclick="viewRecentBill(\''+id+'\')">👁️ View</button>'
+      +(admin?'<button class="danger" style="padding:6px 9px" onclick="GB_dashboardDeleteBill(\''+id+'\')">🗑</button>':'')
+      +'</div></div>';
+  }).join("");
+};
+window.GB_refreshRecentActivity=async function(){
+  const btn=document.getElementById("gbRecentRefresh");
+  if(btn){btn.disabled=true;btn.textContent="⏳ Refreshing...";}
+  try{
+    const cached=localStorage.getItem("GB_POS_DB_CACHE")||localStorage.getItem("GB_POS_CLEAN_V1");
+    if(cached){try{const x=JSON.parse(cached);if(x&&Array.isArray(x.sales)){DB=x;window.DB=x;}}catch(e){}}
+    if(window.GB_bootOnline){
+      try{await window.GB_bootOnline(DB);DB=window.DB||DB;}catch(e){console.warn(e);}
+    }
+    window.GB_renderRecentBills();
+    toast("Recent Activity refreshed");
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent="↻ Refresh";}
+  }
+};
+
+  window.GB_dashboardDeleteBill = async function(id){
+    if(!window.currentUser || currentUser.role !== "admin"){
+      alert("Admin only / Admin மட்டும்");
+      return;
+    }
+
+    var bill = (DB.sales || []).find(function(x){ return x.id === id; });
+    if(!bill) return;
+
+    if(!confirm("Delete " + (bill.billNo || "this bill") + " permanently from server?")) return;
+
+    try{
+      if(window.GB_deleteServerBill){
+        await window.GB_deleteServerBill(id);
+      }else{
+        throw new Error("Server delete function is not available");
+      }
+
+      DB.sales = DB.sales.filter(function(x){ return x.id !== id; });
+      if(typeof save === "function") save();
+
+      window.GB_renderRecentBills();
+
+      if(typeof salesPage === "function") salesPage();
+      if(typeof statementPage === "function") statementPage();
+
+      alert("Bill deleted from server successfully.");
+    }catch(err){
+      console.error(err);
+      alert("Delete failed: " + err.message);
+    }
+  };
+})();
+</script>
+<script>
+(function(){
+"use strict";
+const KEY="GB_POS_CLEAN_V1";
+const SESSION_KEY="GB_POS_SESSION_V1";
+const PAGE_KEY="GB_POS_PAGE_V1";
+const DEFAULT={
+ version:1,
+ branches:[{id:"b1",name:"Main Branch"}],
+ users:[{id:"u1",name:"Admin",username:"geetha",password:"Geetha@123",role:"admin",branchId:"b1",active:true}],
+ items:[
+  {id:"i1",name:"Tea",price:15,icon:"☕",active:true},
+  {id:"i2",name:"Coffee",price:20,icon:"☕",active:true},
+  {id:"i3",name:"Boost",price:20,icon:"🥛",active:true},
+  {id:"i4",name:"Horlicks",price:20,icon:"🥛",active:true},
+  {id:"i5",name:"Tea Parcel 1/2",price:30,icon:"🫖",active:true},
+  {id:"i6",name:"Coffee 1/2",price:40,icon:"☕",active:true},
+  {id:"i7",name:"Vada",price:10,icon:"🍩",active:true},
+  {id:"i8",name:"Bonda",price:10,icon:"🟤",active:true},
+  {id:"i9",name:"Bajji",price:10,icon:"🥟",active:true},
+  {id:"i10",name:"Snacks 100g",price:30,icon:"🍪",active:true}
+ ],
+ sales:[],seq:0
+};
+let DB, currentUser=null, cart=[], payMethod="CASH", calculator="";
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function load(){
+ try{const x=JSON.parse(localStorage.getItem(KEY)||"null"); if(!x)return clone(DEFAULT);
+  x.branches=Array.isArray(x.branches)&&x.branches.length?x.branches:clone(DEFAULT.branches);
+  x.users=Array.isArray(x.users)?x.users:[];
+  x.items=Array.isArray(x.items)?x.items:clone(DEFAULT.items);
+  x.sales=Array.isArray(x.sales)?x.sales:[]; x.seq=Number(x.seq)||0;
+  if(!x.users.some(u=>String(u.username).toLowerCase()==="geetha"))
+    x.users.unshift(clone(DEFAULT.users[0]));
+  x.users.forEach(u=>{u.active=u.active!==false;u.role=["admin","manager","cashier","staff"].includes(u.role)?u.role:"cashier";u.branchId=u.branchId||x.branches[0].id});
+  return x;
+ }catch(e){return clone(DEFAULT)}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(DB)); if(window.GB_saveOnline) window.GB_saveOnline(DB)}
+DB=load(); localStorage.setItem(KEY,JSON.stringify(DB));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function toast(msg){let d=document.createElement("div");d.className="toast";d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function branchName(id){return DB.branches.find(b=>b.id===id)?.name||"Unknown"}
+function roleCanManage(u){return u&&["admin","manager"].includes(u.role)}
+function managerOrAdmin(){if(!currentUser||!["admin","manager"].includes(currentUser.role)){toast("Admin / Manager only");return false}return true}
+function canItems(){return !!currentUser&&["admin","manager"].includes(currentUser.role)}
+function adminOnly(){if(currentUser.role!=="admin"){toast("Admin only");return false}return true}
+
+
+function forgotAdminPassword(){
+  const code = prompt("Enter Admin Reset Code:");
+  if(code === null) return;
+
+  // Local emergency reset code. Change this in the HTML if desired.
+  if(code !== "GBRESET2026"){
+    alert("Invalid Admin Reset Code");
+    return;
+  }
+
+  const u = DB.users.find(x => x.id === "u1");
+  if(!u){
+    alert("Primary admin account not found");
+    return;
+  }
+
+  const np = prompt("Enter New Admin Password:");
+  if(np === null) return;
+  if(np.length < 5){
+    alert("Password must be at least 5 characters");
+    return;
+  }
+
+  const cp = prompt("Confirm New Admin Password:");
+  if(cp !== np){
+    alert("Passwords do not match");
+    return;
+  }
+
+  u.password = np;
+  u.username = "geetha";
+  u.active = true;
+  u.role = "admin";
+  save();
+
+  alert("Admin password reset successfully. Please login with your new password.");
+}
+
+function login(){
+ document.body.innerHTML=`<div class="login"><div class="login-card">
+ <div class="logo">GB</div><h1 style="text-align:center;color:var(--red)">Geetha Bakery</h1>
+ <p class="muted" style="text-align:center">Offline POS System</p><div style="display:flex;justify-content:center;margin:10px 0"><select id="gbLang" onchange="gbSetLang(this.value)" style="padding:8px 10px;border-radius:10px;border:1px solid #ddd;font-weight:700"><option value="en">English</option><option value="ta">தமிழ்</option></select></div>
+ <form id="lf"><div class="field"><label>Username</label><input id="lu" autocomplete="username"></div>
+ <div class="field"><label>Password</label><input id="lp" type="password" autocomplete="current-password"></div>
+ <button class="btn primary full">LOGIN</button></form>
+  <button type="button" class="btn secondary full" style="margin-top:8px" onclick="forgotAdminPassword()">🔑 Forgot Admin Password?</button>
+ <div id="ls" style="text-align:center;margin-top:12px;font-weight:700;min-height:22px"></div>
+ </div></div>`;
+ $("#lf").onsubmit=e=>{e.preventDefault();const un=$("#lu").value.trim(),pw=$("#lp").value,s=$("#ls");
+  if(!un){s.textContent="⚠️ Please enter username";toast("Login failed: Username is empty");return}
+  if(!pw){s.textContent="⚠️ Please enter password";toast("Login failed: Password is empty");return}
+  const u=DB.users.find(x=>String(x.username).toLowerCase()===un.toLowerCase());
+  if(!u){s.textContent="❌ Username not found";toast("Login failed: Username not found");return}
+  if(u.active===false){s.textContent="🚫 User is disabled";toast("Login failed: User is disabled");return}
+  if(String(u.password)!==pw){s.textContent="❌ Incorrect password";toast("Login failed: Incorrect password");return}
+  currentUser=u;localStorage.setItem(SESSION_KEY,JSON.stringify({id:u.id}));localStorage.setItem(PAGE_KEY,"dashboard");s.textContent="✅ Login successful";setTimeout(render,150);
+ };
+}
+function render(){
+  if(!currentUser){
+    try{
+      const sess=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
+      if(sess?.id) currentUser=DB.users.find(u=>u.id===sess.id && u.active!==false)||null;
+    }catch(e){currentUser=null}
+  }
+  if(!currentUser){ login(); return; }
+ document.body.innerHTML=`<div class="app"><div class="topbar"><button class="menuBtn" id="mb">☰</button><div class="brand">Geetha Bakery POS</div><div><select id="gbLang" onchange="gbSetLang(this.value)" style="padding:7px 8px;border-radius:9px;border:0;font-weight:700"><option value="en">English</option><option value="ta">தமிழ்</option></select></div><div class="userpill">${esc(currentUser.name)} · ${currentUser.role.toUpperCase()}</div></div>
+ <div class="drawer" id="drawer"><button class="close" id="close">✕ Close</button>
+ <button onclick="page('dashboard')">🏠 Dashboard</button><button onclick="page('billing')">🧾 Billing</button><button onclick="page('calculator')">🧮 Calculator</button>
+ ${roleCanManage(currentUser)?'<button onclick="page(\'sales\')">📊 Total Sales</button><button onclick="page(\'statement\')">📄 Full Statement</button>':''}
+ ${canItems()?'<button onclick="page(\'items\')">🍞 Add / Edit / Delete Item</button>':''}${currentUser.role==="admin"?'<button onclick="page(\'users\')">👥 User Management</button><button onclick="page(\'branches\')">🏪 Branch Management</button><button onclick="page(\'backup\')">💾 Backup / Restore</button>':''}
+ <button onclick="GB_openProfile()">👤 User Profile</button><button onclick="changeMyPassword()">🔑 Change My Password</button><button onclick="logout()">🚪 Logout</button></div>
+ <main class="content" id="main"></main></div>`;
+ $("#mb").onclick=()=>$("#drawer").classList.add("open");$("#close").onclick=()=>$("#drawer").classList.remove("open");page(localStorage.getItem(PAGE_KEY)||"dashboard");
+}
+function page(p, fromPop=false){
+ if(!fromPop){
+   try{
+     if(history.state?.gbPage!==p) history.pushState({gbPOS:true,gbPage:p}, "", "#"+p);
+   }catch(e){}
+ }
+ localStorage.setItem(PAGE_KEY,p);
+ $("#drawer")?.classList.remove("open");
+ if(p==="dashboard")dashboardPage();
+ else if(p==="billing")billingPage();
+ else if(p==="calculator")calculatorPage();
+ else if(p==="items"){if(canItems())itemsPage();else toast("Admin / Manager only")}
+ else if(p==="users"){if(currentUser.role==="admin")usersPage();else toast("Admin only")}
+ else if(p==="branches"){if(currentUser.role==="admin")branchesPage();else toast("Admin only")}
+ else if(p==="sales"){if(roleCanManage(currentUser))salesPage();else toast("Manager / Admin only")}
+ else if(p==="statement"){if(roleCanManage(currentUser))statementPage();else toast("Manager / Admin only")}
+ else if(p==="backup"){if(currentUser.role==="admin")backupPage();else toast("Admin only")}
+ setTimeout(()=>{window.gbApplyLang&&window.gbApplyLang();window.GB_renderRecentBills&&window.GB_renderRecentBills()},0);
+}
+
+// Handle Android/browser back-swipe inside the POS instead of leaving the page.
+window.addEventListener("popstate", function(e){
+ if(!currentUser) return;
+ const target=e.state?.gbPage || "dashboard";
+ page(target, true);
+});
+
+function dashboardPage(){
+ const now=new Date();
+ const today=now.toLocaleDateString('en-CA');
+ const branchSales=DB.sales.filter(x=>currentUser.role==='admin'||x.branchId===currentUser.branchId);
+ const todaySales=branchSales.filter(x=>String(x.date||'')===today);
+ const total=todaySales.reduce((a,x)=>a+Number(x.total||0),0);
+ const cash=todaySales.filter(x=>String(x.payment||'').toUpperCase()==='CASH').reduce((a,x)=>a+Number(x.total||0),0);
+ const paytm=todaySales.filter(x=>String(x.payment||'').toUpperCase()==='PAYTM').reduce((a,x)=>a+Number(x.total||0),0);
+ const counts={}; todaySales.forEach(s=>(s.items||[]).forEach(i=>counts[i.name]=(counts[i.name]||0)+Number(i.qty||0)));
+ const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const max=top[0]?.[1]||1;
+ const recent=branchSales.slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)).slice(0,5);
+ const stockItems=DB.items.filter(i=>i.active!==false);
+ $('#main').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin-bottom:3px">🏠 Dashboard</h2><div class="muted">${esc(now.toLocaleDateString())} · ${esc(currentUser.name)}</div></div><button class="btn primary" onclick="page('billing')">＋ New Bill</button></div>
+ <div class="dashboard-grid">
+  <div class="dash-card"><div class="icon">💰</div><div class="label">Today Sales</div><div class="value">₹${total.toFixed(2)}</div></div>
+  <div class="dash-card"><div class="icon">🧾</div><div class="label">Bills Today</div><div class="value">${todaySales.length}</div></div>
+  <div class="dash-card"><div class="icon">💵</div><div class="label">Cash</div><div class="value">₹${cash.toFixed(2)}</div></div>
+  <div class="dash-card"><div class="icon">📱</div><div class="label">Paytm / UPI</div><div class="value">₹${paytm.toFixed(2)}</div></div>
+ </div>
+ <section class="panel"><h3>⚡ Quick Actions</h3><div class="quick-grid"><button class="quick-btn" onclick="page('billing')">🧾 New Bill</button><button class="quick-btn" onclick="page('items')">🍞 Items</button><button class="quick-btn" onclick="page('sales')">📊 Sales</button><button class="quick-btn" onclick="page('statement')">📄 Statement</button></div></section>
+ <div class="grid" style="margin-top:16px">
+  <section class="panel"><h3>🔥 Top Selling Today</h3>${top.length?`<div class="mini-list">${top.map(([n,q])=>`<div><div class="mini-row"><span>${esc(n)}</span><b>${q}</b></div><div class="progress"><i style="width:${Math.max(8,Math.round(q/max*100))}%"></i></div></div>`).join('')}</div>`:'<div class="muted">No sales today yet.</div>'}</section>
+  <section class="panel"><h3>🧾 Recent Bills</h3>${recent.length?`<div class="mini-list">${recent.map(x=>`<div class="mini-row"><span><b>${esc(x.billNo||'Bill')}</b><br><small class="muted">${esc(x.time||'')} · ${esc(x.cashier||'')}</small></span><b>₹${Number(x.total||0).toFixed(2)}</b></div>`).join('')}</div>`:'<div class="muted">No bills found.</div>'}</section>
+ </div>
+ <section class="panel" style="margin-top:16px"><h3>📦 Item Availability</h3><div class="muted">${stockItems.length} active items available for billing. Stock quantity tracking can be added in the next inventory module.</div></section>`;
+}
+function billingPage(){
+ cart=[]; payMethod="CASH";
+ $("#main").innerHTML=`<div class="tabs"><button class="tab active">Item List</button><button class="tab" onclick="calculatorPage()">Calculator</button></div>
+ <div class="grid"><section class="panel"><h2>Item List</h2><input class="search" id="is" placeholder="Search item..." oninput="drawItems()"><div id="items" class="items"></div></section>
+ <section class="panel"><h2>Current Bill</h2><div id="cart"></div><div class="total"><span>Total</span><span id="grand">₹0</span></div>
+ <div class="paygrid"><button id="cashBtn" class="pay active" onclick="selectPay('CASH')">💵 CASH</button><button id="paytmBtn" class="pay" onclick="selectPay('PAYTM')">📱 PAYTM</button></div>
+ <div id="cashbox" class="cashbox"><div class="field"><label>Customer Mobile (optional)</label><input id="mobile" inputmode="numeric" placeholder="10 digit mobile"></div><div class="field"><label>Cash Received</label><input id="received" type="number" min="0" step="0.01" oninput="updateBalance()"></div><div id="balance" class="total"><span>Balance</span><span>₹0</span></div></div>
+ <button class="btn primary full" style="margin-top:12px" onclick="completeBill()">COMPLETE PAYMENT</button></section></div>
+  <section id="gbRecentBillsCard" class="panel" style="margin-top:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div>
+        <h3 style="margin:0">🧾 Recent Activity / சமீபத்திய பில்கள்</h3>
+        <div class="muted" style="font-size:12px;margin-top:3px">Latest 8 bills</div>
+      </div>
+      <button class="btn secondary" id="gbRecentRefresh" onclick="GB_refreshRecentActivity()">↻ Refresh</button>
+    </div>
+    <div id="gbRecentBills" style="margin-top:8px"></div>
+  </section>`;
+  drawItems();drawCart();
+  setTimeout(()=>{if(window.GB_renderRecentBills)window.GB_renderRecentBills()},50);
+}
+function drawItems(){
+ const q=($("#is")?.value||"").toLowerCase(),box=$("#items");if(!box)return;
+ box.innerHTML=DB.items.filter(i=>i.active!==false&&i.name.toLowerCase().includes(q)).map(i=>{
+  const n=cart.find(x=>x.id===i.id)?.qty||0;
+  return `<button class="item" onclick="addItem('${i.id}')">${n?`<span class="qty">${n}</span>`:""}<div class="icon">${i.icon||"🍞"}</div><b>${esc(i.name)}</b><div class="price">₹${i.price.toFixed(2)}</div></button>`
+ }).join("");
+}
+function addItem(id){const i=DB.items.find(x=>x.id===id);if(!i)return;let x=cart.find(c=>c.id===id);if(x)x.qty++;else cart.push({id:i.id,name:i.name,price:i.price,qty:1,icon:i.icon});drawItems();drawCart()}
+function drawCart(){
+ const box=$("#cart");if(!box)return;
+ box.innerHTML=cart.length?cart.map(x=>`<div class="cart-row"><div><b>${esc(x.name)}</b><div class="muted">₹${x.price.toFixed(2)} × ${x.qty}</div></div><div class="qtyctrl"><button onclick="chg('${x.id}',-1)">−</button><b>${x.qty}</b><button onclick="chg('${x.id}',1)">+</button><button class="btn danger" onclick="removeCart('${x.id}')">×</button></div><b>₹${(x.price*x.qty).toFixed(2)}</b></div>`).join(""):"<p class='muted'>No items selected.</p>";
+ const total=cart.reduce((a,x)=>a+x.price*x.qty,0);$("#grand").textContent="₹"+total.toFixed(2);updateBalance();
+}
+function chg(id,n){const x=cart.find(c=>c.id===id);if(!x)return;x.qty+=n;if(x.qty<=0)cart=cart.filter(c=>c.id!==id);drawItems();drawCart()}
+function removeCart(id){cart=cart.filter(c=>c.id!==id);drawItems();drawCart()}
+function selectPay(m){payMethod=m;$("#cashBtn").classList.toggle("active",m==="CASH");$("#paytmBtn").classList.toggle("active",m==="PAYTM");$("#cashbox").style.display=m==="CASH"?"block":"none"}
+function updateBalance(){if(!$("#balance"))return;const total=cart.reduce((a,x)=>a+x.price*x.qty,0),r=Number($("#received")?.value||0);$("#balance span:last-child").textContent="₹"+Math.max(0,r-total).toFixed(2)}
+function completeBill(){
+ if(!cart.length)return toast("Please select at least one item");
+ const total=cart.reduce((a,x)=>a+x.price*x.qty,0),mobile=($("#mobile")?.value||"").replace(/\D/g,"");
+ if(mobile && !/^[6-9]\d{9}$/.test(mobile))return toast("Invalid Indian mobile number");
+ let received=0,balance=0;
+ if(payMethod==="CASH"){received=Number($("#received").value||0);if(received<total)return toast("Insufficient cash. Need ₹"+(total-received).toFixed(2));balance=received-total}
+ DB.seq++;const now=new Date();const billNo="GB-"+now.toISOString().slice(0,10).replace(/-/g,"")+"-"+String(DB.seq).padStart(4,"0");
+ const sale={id:"s"+Date.now(),billNo,date:now.toLocaleDateString("en-IN"),time:now.toLocaleTimeString("en-IN"),createdAt:now.toISOString(),branchId:currentUser.branchId,cashier:currentUser.name,customerMobile:mobile,items:clone(cart),total,payment:payMethod,received,balance};
+ DB.sales.push(sale);save();receipt(sale);toast("Payment completed: "+billNo);cart=[];setTimeout(billingPage,500);
+}
+function receipt(s){
+ const rows=s.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>₹${x.price.toFixed(2)}</td><td>₹${(x.qty*x.price).toFixed(2)}</td></tr>`).join("");
+ const w=window.open("","_blank");if(!w){toast("Popup blocked. Allow popups to print receipt.");return}
+ w.document.write(`<html><head><title>${s.billNo}</title><style>body{font-family:monospace;width:280px;margin:auto}h2{text-align:center}table{width:100%;font-size:12px;border-collapse:collapse}td{padding:3px 0;border-bottom:1px dotted #999}.r{text-align:right}.total{font-size:18px;font-weight:bold;border-top:1px dashed #000;padding-top:8px;margin-top:8px}@media print{button{display:none}}</style></head><body><h2>GEETHA BAKERY</h2><div style="text-align:center">Tiruppur Main Road, Karaiyamputhur<br>Palladam - 641 664</div><hr>Bill: ${s.billNo}<br>Date: ${s.date} ${s.time}<br>Branch: ${esc(branchName(s.branchId))}<br>Cashier: ${esc(s.cashier)}<hr><table>${rows}</table><div class="total">TOTAL ₹${s.total.toFixed(2)}</div>Payment: ${s.payment}<br>${s.payment==="CASH"?"Received: ₹"+s.received.toFixed(2)+"<br>Balance: ₹"+s.balance.toFixed(2):""}<hr><div style="text-align:center">Thank You! Visit Again!</div><br><button onclick="window.print()">Print / Save PDF</button>
+</body></html>`);w.document.close()
+}
+function itemsPage(){
+ if(!managerOrAdmin())return;
+ $("#main").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2>Items</h2><button class="btn primary" onclick="itemModal()">+ Add Item</button></div><div class="panel"><div class="tablewrap"><table class="table"><thead><tr><th>Icon</th><th>Item</th><th>Rate</th><th>Status</th><th>Actions</th></tr></thead><tbody id="itbody"></tbody></table></div></div>`;drawItemTable()
+}
+function drawItemTable(){
+ $("#itbody").innerHTML=DB.items.map(i=>`<tr><td>${i.icon||"🍞"}</td><td>${esc(i.name)}</td><td>₹${Number(i.price).toFixed(2)}</td><td>${i.active!==false?"Active":"Disabled"}</td><td class="actions"><button class="btn secondary" onclick="itemModal('${i.id}')">✏️ Edit</button><button class="btn ${i.active!==false?"danger":"success"}" onclick="toggleItem('${i.id}')">${i.active!==false?"Disable":"Enable"}</button><button class="btn danger" onclick="deleteItem('${i.id}')">🗑️ Delete</button></td></tr>`).join("")
+}
+function itemModal(id){
+ if(!managerOrAdmin())return;const x=id?DB.items.find(i=>i.id===id):null;
+ const v=x||{name:"",price:0,icon:"🍞",active:true};
+ modal(`<h2>${x?"Edit Item":"Add Item"}</h2><form id="if"><div class="formgrid"><div class="field"><label>Item Name</label><input id="in" value="${esc(v.name)}" required></div><div class="field"><label>Rate</label><input id="ip" type="number" min="0" step=".01" value="${v.price}" required></div><div class="field"><label>Icon / Emoji</label><input id="ii" value="${esc(v.icon||"🍞")}"></div><div class="field"><label>Status</label><select id="ia"><option value="true" ${v.active!==false?"selected":""}>Enabled</option><option value="false" ${v.active===false?"selected":""}>Disabled</option></select></div></div><button class="btn primary full">${x?"Save Changes":"Add Item"}</button></form>`);
+ $("#if").onsubmit=e=>{e.preventDefault();const name=$("#in").value.trim(),price=Number($("#ip").value);if(!name||price<0)return toast("Enter valid item details");if(DB.items.some(i=>i.id!==id&&i.name.toLowerCase()===name.toLowerCase()))return toast("Item already exists");
+  if(x){x.name=name;x.price=price;x.icon=$("#ii").value||"🍞";x.active=$("#ia").value==="true"}else DB.items.push({id:"i"+Date.now(),name,price,icon:$("#ii").value||"🍞",active:$("#ia").value==="true"});save();closeModal();itemsPage();toast(x?"Item updated":"Item added")}
+}
+function toggleItem(id){if(!managerOrAdmin())return;const x=DB.items.find(i=>i.id===id);x.active=x.active===false;save();drawItemTable();toast(x.active?"Item enabled":"Item disabled")}
+function deleteItem(id){if(!managerOrAdmin())return;const x=DB.items.find(i=>i.id===id);if(!x)return;if(!confirm('Delete "'+x.name+'"? Previous bills will remain unchanged.'))return;DB.items=DB.items.filter(i=>i.id!==id);save();drawItemTable();toast("Item deleted")}
+function usersPage(){
+ if(!adminOnly())return;
+ $("#main").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2>User Management</h2><button class="btn primary" onclick="userModal()">+ New User</button></div><div class="panel tablewrap"><table class="table"><thead><tr><th>Name</th><th>Username</th><th>Password</th><th>Category</th><th>Branch</th><th>Status</th><th>Actions</th></tr></thead><tbody>${DB.users.map(u=>`<tr><td>${esc(u.name)}</td><td><b>${esc(u.username)}</b></td><td><code>${esc(u.password||"")}</code></td><td>${u.role}</td><td>${esc(branchName(u.branchId))}</td><td>${u.active?"Enabled":"Disabled"}</td><td class="actions"><button class="btn secondary" onclick="userModal('${u.id}')">Edit</button><button class="btn secondary" onclick="passwordModal('${u.id}')">Password</button>${u.id!=="u1"?`<button class="btn ${u.active?"danger":"success"}" onclick="toggleUser('${u.id}')">${u.active?"Disable":"Enable"}</button><button class="btn danger" onclick="deleteUser('${u.id}')">🗑️ Delete</button>`:""}</td></tr>`).join("")}</tbody></table></div>`
+}
+function userModal(id){
+ if(!adminOnly())return;const x=id?DB.users.find(u=>u.id===id):null,v=x||{name:"",username:"",password:"",role:"cashier",branchId:DB.branches[0].id,active:true};
+ modal(`<h2>${x?"Edit User":"Create User"}</h2><form id="uf"><div class="formgrid"><div class="field"><label>Name</label><input id="un" value="${esc(v.name)}" required></div><div class="field"><label>Username</label><input id="uu" value="${esc(v.username)}" required></div><div class="field"><label>Password ${x?"(optional)":" "}</label><input id="up" type="password" ${x?"":"required"}></div><div class="field"><label>Category</label><select id="ur">${["admin","manager","cashier","staff"].map(r=>`<option value="${r}" ${v.role===r?"selected":""}>${r[0].toUpperCase()+r.slice(1)}</option>`).join("")}</select></div><div class="field"><label>Branch</label><select id="ub">${DB.branches.map(b=>`<option value="${b.id}" ${v.branchId===b.id?"selected":""}>${esc(b.name)}</option>`).join("")}</select></div><div class="field"><label>Status</label><select id="ua"><option value="true" ${v.active?"selected":""}>Enabled</option><option value="false" ${!v.active?"selected":""}>Disabled</option></select></div></div><button class="btn primary full">Save</button></form>`);
+ $("#uf").onsubmit=e=>{e.preventDefault();const username=$("#uu").value.trim();if(DB.users.some(u=>u.id!==id&&u.username.toLowerCase()===username.toLowerCase()))return toast("Username already exists");
+  if(x){x.name=$("#un").value.trim();x.username=username;x.role=$("#ur").value;x.branchId=$("#ub").value;x.active=$("#ua").value==="true";if($("#up").value)x.password=$("#up").value;if(x.id==="u1"){x.role="admin";x.active=true}}
+  else DB.users.push({id:"u"+Date.now(),name:$("#un").value.trim(),username:username,password:$("#up").value,role:$("#ur").value,branchId:$("#ub").value,active:$("#ua").value==="true"});
+  save();closeModal();usersPage();toast("User saved")}
+}
+function toggleUser(id){if(!adminOnly())return;const u=DB.users.find(x=>x.id===id);if(id==="u1")return toast("Primary admin cannot be disabled");u.active=!u.active;save();usersPage();toast(u.active?"User enabled":"User disabled")}
+
+function deleteUser(id){
+ if(!adminOnly())return;
+ const u=DB.users.find(x=>x.id===id);
+ if(!u)return;
+ if(u.id==="u1")return toast("Primary admin cannot be deleted");
+ if(u.id===currentUser.id)return toast("You cannot delete the logged-in user");
+ if(!confirm('Delete user "'+(u.name||u.username)+'" permanently?'))return;
+ (async()=>{
+  try{
+   if(window.GB_deleteServerUser) await window.GB_deleteServerUser(id);
+   DB.users=DB.users.filter(x=>x.id!==id);
+   save();usersPage();toast("User deleted successfully");
+  }catch(e){console.error(e);toast("Delete failed: "+e.message);}
+ })();
+}
+function passwordModal(id){
+ if(!adminOnly())return;const u=DB.users.find(x=>x.id===id);modal(`<h2>Change Password</h2><form id="pf"><div class="field"><label>New Password</label><input id="p1" type="password" required></div><div class="field"><label>Confirm Password</label><input id="p2" type="password" required></div><button class="btn primary full">Change Password</button></form>`);$("#pf").onsubmit=e=>{e.preventDefault();if($("#p1").value!==$("#p2").value)return toast("Passwords do not match");u.password=$("#p1").value;save();closeModal();toast("Password changed")}
+}
+function myProfile(){
+ if(!currentUser)return;
+ const b=branchName(currentUser.branchId);
+ modal(`<h2>👤 User Profile</h2>
+ <div class="panel" style="margin-bottom:12px"><div style="font-size:24px;font-weight:900">${esc(currentUser.name||"User")}</div><div class="muted">${esc(String(currentUser.role||"").toUpperCase())}</div><div style="margin-top:8px"><b>Branch:</b> ${esc(b)}</div></div>
+ <div class="field"><label>Username / ID</label><input value="${esc(currentUser.username||"")}" readonly></div>
+ <div class="field"><label>Password</label><div style="display:flex;gap:8px"><input id="profilePassword" type="password" value="${esc(currentUser.password||"")}" readonly style="flex:1"><button type="button" class="btn secondary" onclick="const x=document.getElementById('profilePassword');x.type=x.type==='password'?'text':'password'">👁️ Show</button></div></div>
+ <form id="profileForm"><div class="field"><label>Name</label><input id="profileName" value="${esc(currentUser.name||"")}" required></div><button class="btn primary full">Save Profile</button></form>
+ <button class="btn secondary full" style="margin-top:8px" onclick="changeMyPassword()">🔑 Change Password</button>`);
+ $("#profileForm").onsubmit=e=>{e.preventDefault();const name=$("#profileName").value.trim();if(!name)return toast("Name is required");const u=DB.users.find(x=>x.id===currentUser.id);if(!u)return toast("User not found");u.name=name;currentUser=u;save();closeModal();render();toast("Profile updated");};
+}
+window.myProfile=myProfile;
+
+function changeMyPassword(){
+ const u=DB.users.find(x=>x.id===currentUser.id);modal(`<h2>Change My Password</h2><form id="mp"><div class="field"><label>Current Password</label><input id="op" type="password" required></div><div class="field"><label>New Password</label><input id="np" type="password" required></div><div class="field"><label>Confirm Password</label><input id="cp" type="password" required></div><button class="btn primary full">Update</button></form>`);$("#mp").onsubmit=e=>{e.preventDefault();if($("#op").value!==u.password)return toast("Current password is incorrect");if($("#np").value!==$("#cp").value)return toast("Passwords do not match");u.password=$("#np").value;save();closeModal();toast("Password changed")}
+}
+function branchesPage(){
+ if(!adminOnly())return;$("#main").innerHTML=`<div style="display:flex;justify-content:space-between"><h2>Branches</h2><button class="btn primary" onclick="branchModal()">+ Add Branch</button></div><div class="panel tablewrap"><table class="table"><thead><tr><th>Branch</th><th>Actions</th></tr></thead><tbody>${DB.branches.map(b=>`<tr><td>${esc(b.name)}</td><td><button class="btn secondary" onclick="branchModal('${b.id}')">Edit</button>${b.id!=="b1"?`<button class="btn danger" onclick="deleteBranch('${b.id}')">Delete</button>`:""}</td></tr>`).join("")}</tbody></table></div>`
+}
+function branchModal(id){if(!adminOnly())return;const b=id?DB.branches.find(x=>x.id===id):null;modal(`<h2>${b?"Edit Branch":"Add Branch"}</h2><form id="bf"><div class="field"><label>Branch Name</label><input id="bn" value="${esc(b?.name||"")}" required></div><button class="btn primary full">Save</button></form>`);$("#bf").onsubmit=e=>{e.preventDefault();const n=$("#bn").value.trim();if(!n)return;if(b)b.name=n;else DB.branches.push({id:"b"+Date.now(),name:n});save();closeModal();branchesPage();toast("Branch saved")}}
+function deleteBranch(id){if(!adminOnly())return;if(DB.users.some(u=>u.branchId===id))return toast("Cannot delete: users are assigned to this branch");if(!confirm("Delete branch?"))return;DB.branches=DB.branches.filter(b=>b.id!==id);save();branchesPage()}
+function salesPage(){
+ const s=DB.sales.filter(x=>currentUser.role==="admin"||x.branchId===currentUser.branchId)
+   .slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+ const total=s.reduce((a,x)=>a+x.total,0),cash=s.filter(x=>x.payment==="CASH").reduce((a,x)=>a+x.total,0),pay=s.filter(x=>x.payment==="PAYTM").reduce((a,x)=>a+x.total,0);
+ $("#main").innerHTML=`<h2>Total Sales</h2>
+ <div class="statgrid">
+  <div class="stat">Bills<br><b>${s.length}</b></div>
+  <div class="stat">Total<br><b>₹${total.toFixed(2)}</b></div>
+  <div class="stat">Cash<br><b>₹${cash.toFixed(2)}</b></div>
+  <div class="stat">Paytm<br><b>₹${pay.toFixed(2)}</b></div>
+ </div>
+ <section class="panel" style="margin-top:16px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+   <div><h3 style="margin:0">🧾 Recent Bills</h3><div class="muted" style="font-size:12px">Latest 20 bills</div></div>
+   <button class="btn primary" onclick="downloadRecentBillsPDF()">📄 Recent Bills PDF</button>
+  </div>
+  <div class="tablewrap" style="margin-top:10px">
+   <table class="table"><thead><tr><th>Bill</th><th>Date</th><th>Cashier</th><th>Total</th><th>Payment</th><th>PDF</th></tr></thead>
+   <tbody>${s.slice(0,20).map(x=>`<tr>
+    <td>${esc(x.billNo)}</td><td>${esc(x.date)} ${esc(x.time)}</td><td>${esc(x.cashier||"")}</td>
+    <td>₹${Number(x.total||0).toFixed(2)}</td><td>${esc(x.payment||"CASH")}</td>
+    <td class="actions">
+<button class="btn secondary" onclick="showStatementBill('${esc(x.id)}')">👁️ View</button>
+<button class="btn primary" onclick="downloadBillPDF('${esc(x.id)}')">📄 Download</button>
+</td>
+   </tr>`).join("")}</tbody></table>
+  </div>
+ </section>`;
+}
+function pdfSafe(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function billPDFHTML(s){
+ const rows=(s.items||[]).map(x=>`<tr><td>${pdfSafe(x.name)}</td><td>${x.qty}</td><td>₹${Number(x.price||0).toFixed(2)}</td><td>₹${(Number(x.price||0)*Number(x.qty||0)).toFixed(2)}</td></tr>`).join("");
+ return `<html><head><meta charset="utf-8"><title>${pdfSafe(s.billNo)}</title><style>
+ body{font-family:Arial,sans-serif;margin:28px;color:#222}h1{text-align:center;margin:0;color:#c91524}h3{text-align:center;margin:5px 0 18px}
+ .meta{line-height:1.7;border-bottom:1px solid #ddd;padding-bottom:10px}table{width:100%;border-collapse:collapse;margin-top:14px}
+ th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}th{background:#f5f5f5}.r{text-align:right}
+ .total{font-size:20px;font-weight:800;text-align:right;margin-top:14px}.thanks{text-align:center;margin-top:25px;font-weight:700}
+ </style></head><body><h1>GEETHA BAKERY</h1><h3>Recent Bill</h3>
+ <div class="meta"><b>Bill:</b> ${pdfSafe(s.billNo)}<br><b>Date:</b> ${pdfSafe(s.date)} ${pdfSafe(s.time)}
+ <br><b>Cashier:</b> ${pdfSafe(s.cashier||"")}<br><b>Payment:</b> ${pdfSafe(s.payment||"CASH")}</div>
+ <table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table>
+ <div class="total">TOTAL ₹${Number(s.total||0).toFixed(2)}</div>
+ ${s.payment==="CASH"?`<div class="r">Received: ₹${Number(s.received||0).toFixed(2)}<br>Balance: ₹${Number(s.balance||0).toFixed(2)}</div>`:""}
+ <div class="thanks">Thank You! Visit Again!</div>
+ </body></html>`;
+}
+function gbPdfEscape(v){
+ return String(v??"").replace(/[^\x20-\x7E]/g,"?").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+}
+function gbCreatePDF(lines){
+ const enc=new TextEncoder(), objects=[];
+ objects.push('<< /Type /Catalog /Pages 2 0 R >>');
+ objects.push('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+ const stream='BT\n/F1 10 Tf\n40 800 Td\n'+lines.map((x,i)=>(i?'0 -14 Td\n':'')+'('+gbPdfEscape(x)+') Tj').join('\n')+'\nET';
+ objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>');
+ objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+ objects.push('<< /Length '+enc.encode(stream).length+' >>\nstream\n'+stream+'\nendstream');
+ let bytes=[];const push=t=>{for(const x of enc.encode(t))bytes.push(x)};
+ push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+ const offsets=[0];
+ objects.forEach((o,i)=>{offsets.push(bytes.length);push((i+1)+' 0 obj\n'+o+'\nendobj\n')});
+ const xref=bytes.length;
+ push('xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n');
+ for(let i=1;i<=objects.length;i++)push(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ push('trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+ return new Blob([new Uint8Array(bytes)],{type:"application/pdf"});
+}
+function gbPdfURL(lines){return URL.createObjectURL(gbCreatePDF(lines));}
+function gbDownloadPDF(lines,filename){
+ try{
+  const blob=gbCreatePDF(lines);
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=filename||"Geetha-Bakery.pdf";a.target="_blank";a.rel="noopener";
+  a.style.display="none";document.body.appendChild(a);
+  a.click();a.remove();
+  toast("PDF download started");
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  return true;
+ }catch(e){console.error(e);toast("PDF download failed");return false;}
+}
+function showPDFViewer(lines,filename){
+ const old=document.getElementById("gbPdfViewer");if(old)old.remove();
+ const text=(lines||[]).map(x=>String(x)).join("\n");
+ const safeLines=esc(text);
+ const box=document.createElement("div");box.id="gbPdfViewer";box.className="modalbg";
+ box.innerHTML='<div class="modal" style="width:min(900px,96vw);max-height:92vh;padding:12px;display:flex;flex-direction:column">'
+ +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">📄 '+esc(filename)+'</h2><button class="btn secondary" id="gbPdfClose">✕</button></div>'
+ +'<div style="flex:1;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:10px;margin-top:10px;padding:18px;white-space:pre-wrap;font:14px/1.55 Arial,sans-serif">'+safeLines+'</div>'
+ +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'
+ +'<button class="btn primary" id="gbPdfDownload" style="flex:1;min-width:140px">⬇️ Download PDF</button>'
+ +'<button class="btn secondary" id="gbPdfPrint" style="flex:1;min-width:140px">🖨️ Print / Save PDF</button>'
+ +'</div></div>';
+ document.body.appendChild(box);
+ document.getElementById("gbPdfClose").onclick=()=>box.remove();
+ document.getElementById("gbPdfDownload").onclick=()=>{
+   if(!gbDownloadPDF(lines,filename)) openPDFForSave(lines,filename);
+ };
+ document.getElementById("gbPdfPrint").onclick=()=>openPDFForSave(lines,filename);
+}
+function openPDFForSave(lines,filename){
+ const w=window.open("","_blank");
+ if(!w){toast("Popup blocked. Please allow popups for this app.");return;}
+ const safe=esc((lines||[]).join("\n"));
+ w.document.open();
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(filename)+'</title><style>body{font-family:Arial,sans-serif;padding:28px;white-space:pre-wrap;line-height:1.55}h1{text-align:center;color:#c91524}.tools{position:sticky;top:0;background:#fff;padding:10px 0}@media print{.tools{display:none}}</style></head><body><div class="tools"><button onclick="window.print()">🖨️ Print / Save as PDF</button></div><h1>GEETHA BAKERY</h1><pre style="font:14px/1.55 Arial,sans-serif;white-space:pre-wrap">'+safe+'</pre></body></html>');
+ w.document.close();
+}
+function viewRecentBill(id){
+ const s=DB.sales.find(x=>String(x.id)===String(id));if(!s)return toast("Bill not found");
+ const old=document.getElementById("recentBillViewModal");if(old)old.remove();
+ const rows=(s.items||[]).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+Number(x.qty||0)+'</td><td>₹'+Number(x.price||0).toFixed(2)+'</td><td>₹'+((Number(x.price)||0)*(Number(x.qty)||0)).toFixed(2)+'</td></tr>').join("");
+ const box=document.createElement("div");box.id="recentBillViewModal";box.className="modalbg";
+ box.innerHTML='<div class="modal" style="max-width:680px"><div style="display:flex;justify-content:space-between;align-items:center"><h2>🧾 Bill '+esc(s.billNo||"")+'</h2><button class="btn secondary" id="closeRecentBill">✕</button></div><div style="text-align:center"><h2 style="color:var(--red)">GEETHA BAKERY</h2><div>'+esc(s.date||"")+' '+esc(s.time||"")+'</div></div><p><b>Cashier:</b> '+esc(s.cashier||"")+'<br><b>Payment:</b> '+esc(s.payment||"CASH")+'</p><div class="tablewrap"><table class="table"><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="total"><span>Total</span><span>₹'+Number(s.total||0).toFixed(2)+'</span></div>'+(s.payment==="CASH"?'<p style="text-align:right">Received: ₹'+Number(s.received||0).toFixed(2)+'<br>Balance: ₹'+Number(s.balance||0).toFixed(2)+'</p>':"")+'<div style="display:flex;gap:8px"><button class="btn primary full" id="viewBillPDF">📄 View PDF</button><button class="btn secondary full" id="viewBillDownload">⬇️ Download PDF</button></div></div>';
+ document.body.appendChild(box);
+ document.getElementById("closeRecentBill").onclick=()=>box.remove();
+ document.getElementById("viewBillPDF").onclick=()=>showPDFViewer(billLines(s),(s.billNo||"bill")+".pdf");
+ document.getElementById("viewBillDownload").onclick=()=>{gbDownloadPDF(billLines(s),(s.billNo||"bill")+".pdf");toast("PDF download started");};
+}
+function downloadBillPDF(id){
+ const s=DB.sales.find(x=>String(x.id)===String(id));if(!s)return toast("Bill not found");
+ if(typeof gbDownloadPDF==="function"){gbDownloadPDF(billLines(s),(s.billNo||"bill")+".pdf");toast("PDF download started");return;}
+ showStatementBill(id);
+}
+function downloadRecentBillsPDF(){
+ const ss=DB.sales.filter(x=>currentUser.role==="admin"||x.branchId===currentUser.branchId).slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)).slice(0,20);
+ if(!ss.length)return toast("No recent bills");
+ const lines=["GEETHA BAKERY","RECENT BILLS - LATEST 20","","BILL NO        DATE/TIME                  TOTAL       PAYMENT","----------------------------------------------------------------"];
+ ss.forEach(x=>lines.push(String(x.billNo||"").slice(0,14).padEnd(15)+(String(x.date||"")+" "+String(x.time||"")).slice(0,25).padEnd(27)+("Rs."+Number(x.total||0).toFixed(2)).padStart(12)+"   "+String(x.payment||"CASH")));
+ lines.push("","TOTAL: Rs."+ss.reduce((a,x)=>a+Number(x.total||0),0).toFixed(2));
+ showPDFViewer(lines,"Geetha-Bakery-Recent-Bills.pdf");
+}
+
+function statementPage(){
+ if(!roleCanManage(currentUser))return;
+ $("#main").innerHTML=`<h2>Full Statement</h2><section class="panel" style="margin-bottom:16px"><div class="formgrid"><div class="field"><label>From Date</label><input id="stmtFrom" type="date"></div><div class="field"><label>To Date</label><input id="stmtTo" type="date"></div></div><div class="actions"><button class="btn secondary" onclick="statementClearDates()">Clear</button><button class="btn primary" onclick="downloadStatementPDF()">📄 Download Full Statement PDF</button></div></section><div id="statementSummary"></div><div class="panel tablewrap"><table class="table"><thead><tr><th>Bill</th><th>Date</th><th>Branch</th><th>Cashier</th><th>Total</th><th>Payment</th><th>Action</th></tr></thead><tbody id="statementBody"></tbody></table></div>`;
+ $("#stmtFrom").onchange=drawStatement;$("#stmtTo").onchange=drawStatement;drawStatement();
+}
+function statementDateValue(s){
+ if(s.createdAt){const d=new Date(s.createdAt);if(!isNaN(d))return d.toISOString().slice(0,10);}
+ const m=String(s.date||"").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+ return m?`${m[3]}-${String(m[2]).padStart(2,"0")}-${String(m[1]).padStart(2,"0")}`:"";
+}
+function getStatementSales(){
+ const all=DB.sales.filter(x=>currentUser.role==="admin"||x.branchId===currentUser.branchId),from=$("#stmtFrom")?.value||"",to=$("#stmtTo")?.value||"";
+ return all.filter(x=>{const d=statementDateValue(x);return(!from||d>=from)&&(!to||d<=to);}).sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+}
+function drawStatement(){
+ const s=getStatementSales(),total=s.reduce((a,x)=>a+Number(x.total||0),0),cash=s.filter(x=>x.payment==="CASH").reduce((a,x)=>a+Number(x.total||0),0),paytm=s.filter(x=>x.payment==="PAYTM").reduce((a,x)=>a+Number(x.total||0),0);
+ $("#statementSummary").innerHTML=`<div class="statgrid" style="margin-bottom:16px"><div class="stat">Bills<br><b>${s.length}</b></div><div class="stat">Total<br><b>₹${total.toFixed(2)}</b></div><div class="stat">Cash<br><b>₹${cash.toFixed(2)}</b></div><div class="stat">Paytm<br><b>₹${paytm.toFixed(2)}</b></div></div>`;
+ $("#statementBody").innerHTML=s.length?s.map(x=>`<tr><td>${esc(x.billNo)}</td><td>${esc(x.date||"")} ${esc(x.time||"")}</td><td>${esc(branchName(x.branchId))}</td><td>${esc(x.cashier||"")}</td><td>₹${Number(x.total||0).toFixed(2)}</td><td>${esc(x.payment||"CASH")}</td><td><button class="btn secondary" onclick="showStatementBill('${esc(x.id)}')">👁️ View</button><button class="btn primary" onclick="downloadBillPDF('${esc(x.id)}')">📄 PDF</button></td></tr>`).join(""):`<tr><td colspan="7" class="muted">No bills found for the selected date range.</td></tr>`;
+}
+function statementClearDates(){$("#stmtFrom").value="";$("#stmtTo").value="";drawStatement();}
+function downloadStatementPDF(){
+  const sales=getStatementSales();
+  if(!sales.length)return toast("No bills found for the selected date range");
+  const from=$("#stmtFrom").value||"All",to=$("#stmtTo").value||"All";
+  const total=sales.reduce((a,x)=>a+Number(x.total||0),0);
+  const lines=["GEETHA BAKERY","FULL STATEMENT","DATE RANGE: "+from+" to "+to,"","BILL NO        DATE/TIME                  BRANCH              CASHIER        TOTAL       PAYMENT","------------------------------------------------------------------------------------------------"];
+  sales.forEach(x=>{
+    lines.push(
+      String(x.billNo||"").slice(0,14).padEnd(15)+
+      (String(x.date||"")+" "+String(x.time||"")).slice(0,24).padEnd(25)+
+      String(branchName(x.branchId)||"").slice(0,18).padEnd(19)+
+      String(x.cashier||"").slice(0,14).padEnd(15)+
+      ("Rs."+Number(x.total||0).toFixed(2)).padStart(12)+"   "+
+      String(x.payment||"CASH")
+    );
+  });
+  lines.push("","BILLS: "+sales.length,"TOTAL: Rs."+total.toFixed(2));
+  showPDFViewer(lines,"Geetha-Bakery-Full-Statement.pdf");
+}
+
+function showStatementBill(id){
+ const s=DB.sales.find(x=>String(x.id)===String(id));
+ if(!s)return toast("Bill not found");
+ const items=(s.items||[]).map(i=>`<tr><td>${esc(i.name||"")}</td><td>${Number(i.qty||1)}</td><td>₹${Number(i.price||0).toFixed(2)}</td><td>₹${(Number(i.price||0)*Number(i.qty||1)).toFixed(2)}</td></tr>`).join("");
+ const old=document.getElementById("statementBillModal");if(old)old.remove();
+ const d=document.createElement("div");d.id="statementBillModal";d.className="modalbg";
+ d.innerHTML=`<div class="modal" style="max-width:720px;max-height:90vh;overflow:auto">
+ <div style="display:flex;justify-content:space-between;align-items:center"><h2>🧾 Bill ${esc(s.billNo||"")}</h2><button class="btn secondary" id="stmtBillClose">✕</button></div>
+ <div class="panel"><div><b>Date:</b> ${esc(s.date||"")} ${esc(s.time||"")}</div><div><b>Branch:</b> ${esc(branchName(s.branchId))}</div><div><b>Cashier:</b> ${esc(s.cashier||"")}</div><div><b>Payment:</b> ${esc(s.payment||"CASH")}</div></div>
+ <div class="tablewrap" style="margin-top:12px"><table class="table"><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${items}</tbody></table></div>
+ <div style="text-align:right;margin-top:12px;font-size:20px;font-weight:900">TOTAL ₹${Number(s.total||0).toFixed(2)}</div>
+ <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn secondary full" id="stmtViewPdf">👁️ View PDF</button><button class="btn primary full" id="stmtDownloadPdf">⬇️ Download PDF</button></div>
+ </div>`;
+ document.body.appendChild(d);
+ document.getElementById("stmtBillClose").onclick=()=>d.remove();
+ document.getElementById("stmtViewPdf").onclick=()=>showPDFViewer(billLines(s),(s.billNo||"bill")+".pdf");
+ document.getElementById("stmtDownloadPdf").onclick=()=>gbDownloadPDF(billLines(s),(s.billNo||"bill")+".pdf");
+}
+
+function calculatorPage(){$("#main").innerHTML=`<h2>Calculator</h2><div class="panel" style="max-width:430px"><div class="calc"><input id="calc" value="${esc(calculator)}" readonly>${["C","⌫","÷","×","7","8","9","-","4","5","6","+","1","2","3","=","0",".","%"].map(k=>`<button onclick="calcKey('${k}')">${k}</button>`).join("")}</div></div>`}
+function calcKey(k){let el=$("#calc");if(k==="C")calculator="";else if(k==="⌫")calculator=calculator.slice(0,-1);else if(k==="="){try{let e=calculator.replace(/×/g,"*").replace(/÷/g,"/").replace(/%/g,"/100");calculator=String(Function("return "+e)())}catch{toast("Invalid calculation")}}else calculator+=k;$("#calc").value=calculator}
+function backupPage(){if(!adminOnly())return;$("#main").innerHTML=`<h2>Backup / Restore</h2><div class="panel"><button class="btn primary" onclick="downloadBackup()">Download Backup</button><div class="field"><label>Restore JSON</label><input type="file" id="restore" accept=".json"></div></div>`;$("#restore").onchange=restore}
+function downloadBackup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,2)],{type:"application/json"}));a.download="geetha-bakery-backup.json";a.click()}
+function restore(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.users||!x.items||!x.sales)throw Error("Invalid backup");if(!confirm("Restore backup?"))return;DB=x;save();location.reload()}catch(err){toast("Restore failed: "+err.message)}};r.readAsText(f)}
+function modal(content){const d=document.createElement("div");d.className="modalbg";d.innerHTML=`<div class="modal">${content}<button class="btn secondary full" style="margin-top:8px" onclick="closeModal()">Cancel</button></div>`;d.id="modal";document.body.appendChild(d)}
+function closeModal(){$("#modal")?.remove()}
+function logout(){localStorage.removeItem(SESSION_KEY);localStorage.removeItem(PAGE_KEY);currentUser=null;cart=[];login()}
+
+
+Object.assign(window,{
+ page,billingPage,drawItems,drawCart,addItem,chg,removeCart,selectPay,updateBalance,completeBill,receipt,
+ itemsPage,drawItemTable,itemModal,toggleItem,deleteItem,usersPage,userModal,toggleUser,passwordModal,
+ changeMyPassword,branchesPage,branchModal,deleteBranch,salesPage,statementPage,calculatorPage,calcKey,
+ backupPage,downloadBackup,restore,modal,closeModal,logout
+});
+(async function(){
+ const ok=window.GB_bootOnline?await window.GB_bootOnline(DB):false;
+ DB=window.DB||DB;
+ try{
+   const sess=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
+   if(sess?.id) currentUser=DB.users.find(u=>u.id===sess.id && u.active!==false)||null;
+ }catch(e){currentUser=null}
+ if(currentUser){
+   const savedPage=localStorage.getItem(PAGE_KEY)||"dashboard";
+   try{history.replaceState({gbPOS:true,gbPage:savedPage}, "", "#"+savedPage)}catch(e){}
+   render();
+   setTimeout(()=>page(savedPage,true),80);
+ }else login();
+ setTimeout(()=>window.gbApplyLang&&window.gbApplyLang(),0);
+ if(!ok) console.warn("Offline mode: Supabase connection failed",window.GB_SYNC_ERROR||"");
+ setInterval(()=>window.GB_saveOnline&&window.GB_saveOnline(DB),30000);
+})();
+})();
+</script>
+</body>
+</html>
